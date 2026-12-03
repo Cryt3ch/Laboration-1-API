@@ -81,7 +81,7 @@ JSONPlaceholder är ett publikt test-API. POST-anropen simulerar skapade resurse
 
 ## Automatiserade tester
 
-Projektet innehåller enhetstester med Pythons inbyggda `unittest` i `test_http_client.py`.
+Projektet innehåller enhetstester med Pythons inbyggda `unittest` i `test_http_client.py` och `test_exit_codes.py`.
 
 Kör samtliga tester från projektmappen:
 
@@ -89,19 +89,21 @@ Kör samtliga tester från projektmappen:
 .\.venv\Scripts\python.exe -m unittest discover -v
 ```
 
-De sex godkända testerna kontrollerar:
+De åtta godkända testerna kontrollerar:
 
 - Giltiga och ogiltiga URL:er
 - Att andra protokoll än HTTP/HTTPS avvisas
 - GET med simulerat HTTP 200-svar
 - POST med simulerat HTTP 201-svar
 - Hantering av simulerad timeout
+- Returvärde `0` för lyckat HTTP 200-anrop
+- Returvärde `1` för misslyckat HTTP 404-anrop
 
 GET-, POST- och timeout-testerna använder mockade svar och kräver därför ingen kontakt med en extern API-server.
 
 ## Status och fortsatt arbete
 
-- **Klart:** Generell HTTP-klient, GET/POST med JSON, tvåstegs-exempel, grundläggande felhantering och sex godkända automatiserade tester.
+- **Klart:** Generell HTTP-klient, GET/POST med JSON, tvåstegs-exempel, grundläggande felhantering, korrekta exit-koder och åtta godkända automatiserade tester.
 - **Återstår:** Utökad testtäckning samt anpassning till skolans faktiska CTF-steg och kortlivade token när API-miljön är tillgänglig.
 - **Inlämning:** Projektet är under utveckling och den ursprungliga CTF-flaggan har ännu inte hämtats.
 
