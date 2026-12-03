@@ -1,30 +1,68 @@
+
+import argparse
 import requests
+from http_client import valid_url
 
-BASE_URL = "http://10.3.10.104:3000"
 
+def hamta_api_information(base_url):
+    url = f"{base_url.rstrip('/')}/openapi.json"
 
-def hamta_api_information():
     try:
         response = requests.get(
-            f"{BASE_URL}/openapi.json",
-            timeout=10
+            url,
+            timeout=10,
+            allow_redirects=False
         )
-
         response.raise_for_status()
+
+        if not 200 <= response.status_code < 300:
+            print(f"Oväntad HTTP-status: {response.status_code}")
+            return 1
+
         data = response.json()
+        paths = data.get("paths")
 
-        print("Anslutningen till skolans API fungerar!")
+        if not isinstance(paths, dict):
+            print("API-dokumentationen saknar giltiga endpoints.")
+            return 1
 
-        for path in data.get("paths", {}):
-            print(path)
+        print("API-dokumentation hämtad!")
+        print("Tillgängliga endpoints:")
+
+        for path, methods in paths.items():
+            for method in methods:
+                if method.lower() in (
+                    "get", "post", "put", "patch", "delete"
+                ):
+                    print(f"{method.upper()} {path}")
+
+        return 0
 
     except requests.exceptions.RequestException as error:
-        print("Kunde inte ansluta till skolans API.")
-        print(error)
+        print(f"Kunde inte hämta API-dokumentationen: {error}")
+    except (ValueError, AttributeError) as error:
+        print(f"Ogiltig API-dokumentation: {error}")
 
-    except ValueError:
-        print("Servern skickade inte giltig JSON.")
+    return 1
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Hämta endpoints från ett OpenAPI"
+    )
+    parser.add_argument(
+        "--base-url",
+        required=True,
+        help="API-serverns grundadress"
+    )
+
+    args = parser.parse_args()
+
+    if not valid_url(args.base_url):
+        parser.error("Ange en giltig HTTP- eller HTTPS-adress.")
+
+    return hamta_api_information(args.base_url)
 
 
 if __name__ == "__main__":
-    hamta_api_information()
+    raise SystemExit(main())
