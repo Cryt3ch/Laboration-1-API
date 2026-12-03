@@ -63,9 +63,17 @@ Programmet hämtar först användare 1 och använder sedan användarens ID för 
 .\.venv\Scripts\python.exe .\api_chain.py
 ```
 
-### 3. Skolans API – `api_solver.py`
+### 3. OpenAPI-endpoints – `api_solver.py`
 
-Denna fil innehåller en första kontroll som försöker läsa API:ts OpenAPI-dokumentation från `/openapi.json`. Den har fortfarande den gamla IP-adressen hårdkodad. **Den är inte en färdig CTF-lösning** och behöver uppdateras efter att Marcus meddelat aktuell serveradress.
+Programmet hämtar OpenAPI-dokumentation från `/openapi.json` och listar tillgängliga HTTP-metoder och endpoints. API-serverns adress anges via `--base-url` och är inte längre hårdkodad.
+
+Exempel med Swagger Petstore:
+
+```powershell
+.\.venv\Scripts\python.exe .\api_solver.py --base-url https://petstore3.swagger.io/api/v3
+```
+
+Testet har lyckats och visade 19 endpoints. När skolan ger en ny API-adress kan den användas i `--base-url`, förutsatt att servern tillhandahåller dokumentationen på `/openapi.json`. **Detta är ännu ingen fullständig lösning av skolans CTF-kedja och ingen flagga har hämtats.**
 
 ## Genomförda manuella tester
 
@@ -74,6 +82,8 @@ Denna fil innehåller en första kontroll som försöker läsa API:ts OpenAPI-do
 | GET mot JSONPlaceholder | HTTP 200 och JSON-svar |
 | POST mot JSONPlaceholder | HTTP 201 och simulerat svar |
 | Två beroende GET-anrop | Användar-ID 1 och 10 inlägg |
+| OpenAPI mot Swagger Petstore | Dokumentation hämtad; 19 endpoints listade |
+| HTTP 404 | Felmeddelande och exit-kod `1` |
 | Timeout `0` | Avvisas av `argparse` |
 | Saknad JSON-fil | Tydligt felmeddelande från `argparse` |
 
@@ -103,7 +113,7 @@ GET-, POST- och timeout-testerna använder mockade svar och kräver därför ing
 
 ## Status och fortsatt arbete
 
-- **Klart:** Generell HTTP-klient, GET/POST med JSON, tvåstegs-exempel, grundläggande felhantering, korrekta exit-koder och åtta godkända automatiserade tester.
+- **Klart:** Generell HTTP-klient, GET/POST med JSON, tvåstegs-exempel, grundläggande felhantering, korrekta exit-koder, OpenAPI-listning med konfigurerbar serveradress och åtta godkända automatiserade tester.
 - **Återstår:** Utökad testtäckning samt anpassning till skolans faktiska CTF-steg och kortlivade token när API-miljön är tillgänglig.
 - **Inlämning:** Projektet är under utveckling och den ursprungliga CTF-flaggan har ännu inte hämtats.
 
