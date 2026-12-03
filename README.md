@@ -1,78 +1,88 @@
+# Laboration 1 – Flerstegs-API
 
+Pythonprojekt för kursen **Programmering för penetrationstestare**.
 
-\# Laboration 1 – Flerstegs-API
+## Syfte
 
+Projektet tränar HTTP-anrop med Python och `requests`, JSON-hantering, kommandoradsargument, felhantering och automatisering av flera beroende API-anrop.
 
+Målet med skolans ursprungliga laboration är att lösa en API-kedja via Tailscale och hämta en flagga (`FLAG{xxxxx}`). Skolans CTF-API är inte tillgängligt på den tidigare angivna adressen; därför innehåller projektet tills vidare en generell HTTP-klient och en fungerande övningskedja mot ett offentligt test-API.
 
-\## Beskrivning
+## Tekniker
 
-Pythonprojekt inom kursen Programmering för penetrationstestare.
+- Python 3.13 och `requests`
+- REST/HTTP (GET och POST) och JSON
+- `argparse` för kommandoradsargument
+- `try/except`, timeout och kontroll av HTTP-status
+- Git och GitHub
+- Tailscale för den framtida skolmiljön
 
+## Installation (Windows PowerShell)
 
+Klona projektet och gå till projektmappen, eller öppna din befintliga projektmapp.
 
-Målet är att automatiskt kommunicera med skolans API via Tailscale, genomföra flera API-anrop i rätt ordning och hämta en flagga.
-
-
-
-\## Tekniker
-
-\- Python 3
-
-\- Requests
-
-\- REST API och JSON
-
-\- Tailscale
-
-\- Git och GitHub
-
-
-
-\## Installation
-
-Skapa en virtuell Pythonmiljö:
-
-
+Skapa en virtuell miljö:
 
 ```powershell
-
 py -3.13 -m venv .venv
-
 ```
-
-
 
 Installera beroenden:
 
-
-
 ```powershell
-
-.\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt
-
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
+## Användning
 
+### 1. Generell HTTP-klient – `http_client.py`
 
-Starta programmet:
-
-
+GET: hämta ett JSON-svar från ett test-API:
 
 ```powershell
-
-.\\.venv\\Scripts\\python.exe api\_solver.py
-
+.\.venv\Scripts\python.exe .\http_client.py --url https://jsonplaceholder.typicode.com/users/1
 ```
 
+POST: skicka JSON från den medföljande testfilen:
 
+```powershell
+.\.venv\Scripts\python.exe .\http_client.py --url https://jsonplaceholder.typicode.com/posts --method POST --json-file .\test_payload.json
+```
 
-\## Status
+Klienten har också argumentet `--timeout` (standard: 10 sekunder). Använd `--help` för att se alla alternativ:
 
-Projektet är under utveckling.
+```powershell
+.\.venv\Scripts\python.exe .\http_client.py --help
+```
 
+### 2. Beroende API-anrop – `api_chain.py`
 
+Programmet hämtar först användare 1 och använder sedan användarens ID för att hämta den användarens inlägg:
 
-Grundläggande API-anslutning och felhantering är implementerade. Den automatiska flerstegslösningen återstår.
+```powershell
+.\.venv\Scripts\python.exe .\api_chain.py
+```
 
+### 3. Skolans API – `api_solver.py`
 
+Denna fil innehåller en första kontroll som försöker läsa API:ts OpenAPI-dokumentation från `/openapi.json`. Den har fortfarande den gamla IP-adressen hårdkodad. **Den är inte en färdig CTF-lösning** och behöver uppdateras efter att Marcus meddelat aktuell serveradress.
 
+## Genomförda manuella tester
+
+| Kontroll | Resultat |
+| --- | --- |
+| GET mot JSONPlaceholder | HTTP 200 och JSON-svar |
+| POST mot JSONPlaceholder | HTTP 201 och simulerat svar |
+| Två beroende GET-anrop | Användar-ID 1 och 10 inlägg |
+| Timeout `0` | Avvisas av `argparse` |
+| Saknad JSON-fil | Tydligt felmeddelande från `argparse` |
+
+JSONPlaceholder är ett publikt test-API. POST-anropen simulerar skapade resurser och sparar inte data permanent.
+
+## Status och fortsatt arbete
+
+- **Klart:** Generell HTTP-klient, GET/POST med JSON, tvåstegs-exempel och grundläggande felhantering.
+- **Återstår:** Automatiserade tester samt anpassning till skolans faktiska CTF-steg och kortlivade token när API-miljön är tillgänglig.
+- **Inlämning:** Projektet är under utveckling och den ursprungliga CTF-flaggan har ännu inte hämtats.
+
+Använd endast klienten mot API:er som du har tillstånd att testa.
